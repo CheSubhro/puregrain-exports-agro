@@ -1,0 +1,53 @@
+{
+  "name": "PureGrain Exports & Agro",
+  "version": "1.0.0",
+  "description": "Production-ready Express.js REST API with MongoDB and Cloudinary",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "format": "prettier --write \"src/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\"",
+    "test": "node --test",
+    "seed:admin": "node src/scripts/seed-admin.js"
+  },
+  "keywords": [
+    "express",
+    "mongoose",
+    "cloudinary",
+    "jwt",
+    "rest-api"
+  ],
+  "author": "CheSubhro",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cloudinary": "^2.1.0",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "csrf-csrf": "^4.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "hpp": "^0.2.3",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.2.4",
+    "multer": "^1.4.5-lts.1",
+    "node-cache": "^5.1.2",
+    "pino": "^9.0.0",
+    "pino-http": "^9.0.0",
+    "sharp": "^0.35.6",
+    "winston": "^3.19.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0",
+    "prettier": "^3.2.5"
+  }
+}

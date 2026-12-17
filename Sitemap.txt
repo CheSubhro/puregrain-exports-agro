@@ -1,0 +1,57 @@
+PureGrain Public Website
+Proposed
+
+1. Home
+2. About Us
+   
+   Company Profile, History, Vision, Mission, Leadership
+3. Products
+   
+   Basmati, Non-Basmati, Regional Rice, Processing Types, Product Details
+4. Manufacturing Process
+5. Infrastructure
+6. Quality Control
+7. Certifications
+8. Packaging & Private Labeling
+9. Export & Global Presence
+10. Gallery
+11. News & Events
+12. Career
+13. Contact Us
+14. Request a Quote / Enquiry
+15. Privacy Policy, Terms & Conditions
+
+
+Admin Panel Sitemap
+
+1. Overview
+
+- Dashboard & Analytics
+
+2. Product Management
+- Product Categories
+- Product Management
+- Rice Varieties & Specifications
+- Packaging Management
+3. Business Management
+- Domestic / Export Enquiries
+- Private Labeling Management
+- Export & Global Presence
+4. Website Content
+- Homepage Management
+- About Us Management
+- Manufacturing Management
+- Infrastructure Management
+- Quality Control Management
+- Certifications Management
+- Gallery Management
+- News & Events Management
+- Career & Applications
+- Testimonials Management
+- Contact & Messages
+5. Website Configuration
+- SEO Management
+- Website Settings
+6. Account
+
+- Admin Profile & Security
