@@ -54,6 +54,13 @@ const productSchema = new Schema(
             index: true,
         },
 
+        riceVariety: {
+            type: Schema.Types.ObjectId,
+            ref: "RiceVariety",
+            default: null,
+            index: true,
+        },
+
         shortDescription: {
             type: String,
             trim: true,
@@ -148,6 +155,7 @@ const productSchema = new Schema(
 productSchema.index({ name: "text", description: "text", tags: "text" });
 productSchema.index({ status: 1, displayOrder: 1 });
 productSchema.index({ category: 1, status: 1 });
+productSchema.index({ riceVariety: 1 });
 productSchema.index({ isFeatured: 1, status: 1 });
 productSchema.index({ createdAt: -1 });
 

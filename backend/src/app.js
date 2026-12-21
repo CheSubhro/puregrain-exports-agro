@@ -9,6 +9,7 @@ import { csrfTokenHandler, doubleCsrfProtection } from "./middlewares/csrf.middl
 import userRouter from "./routes/user.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import productRoutes from "./routes/product.routes.js";
+import riceVarietyRoutes from "./routes/riceVariety.routes.js";
 
 const app = express();
 
@@ -80,6 +81,7 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/rice-varieties", riceVarietyRoutes);
 
 // 404 handler
 app.use((req, res) => {
