@@ -11,6 +11,7 @@ import {
     updateEnquirySchema,
     enquiryIdSchema,
     getEnquiriesQuerySchema,
+    createContactMessageSchema
 } from "../validators/enquiry.validators.js";
 
 import {
@@ -20,6 +21,7 @@ import {
     updateEnquiry,
     deleteEnquiry,
     getEnquiryStats,
+    createContactMessage,
 } from "../controllers/enquiry.controller.js";
 
 const router = Router();
@@ -29,6 +31,13 @@ router.post(
     "/public",
     validate(createEnquirySchema),
     createEnquiry,
+);
+
+// Public Contact & Messages
+router.post(
+    "/public/contact",
+    validate(createContactMessageSchema),
+    createContactMessage
 );
 
 // All routes below require authentication

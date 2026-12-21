@@ -44,10 +44,39 @@ const enquirySchema = new Schema(
         enquiryType: {
             type: String,
             enum: ["domestic", "export"],
-            required: [true, "Enquiry type is required"],
-            lowercase: true,
-            trim: true,
+            required: function () {
+                return this.enquiryCategory === "product-enquiry";
+            },
+        },
+
+        enquiryCategory: {
+            type: String,
+            enum: [
+                "product-enquiry",
+                "general-contact",
+                "partnership",
+                "feedback",
+                "other",
+            ],
+            default: "product-enquiry",
             index: true,
+        },
+
+        subject: {
+            type: String,
+            trim: true,
+            maxlength: 200,
+            default: "",
+        },
+
+        isRead: {
+            type: Boolean,
+            default: false,
+        },
+
+        readAt: {
+            type: Date,
+            default: null,
         },
 
         contactName: {

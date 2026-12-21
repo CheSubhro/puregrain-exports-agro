@@ -160,6 +160,14 @@ export const getEnquiriesQuerySchema = z.object({
 
         enquiryType: enquiryTypeSchema.optional(),
 
+        category: z.enum([
+            "product-enquiry",
+            "general-contact",
+            "partnership",
+            "feedback",
+            "other",
+        ]).optional(),
+
         status: statusSchema.optional(),
 
         priority: prioritySchema.optional(),
@@ -174,4 +182,69 @@ export const getEnquiriesQuerySchema = z.object({
             .optional()
             .default("desc"),
     }),
+});
+
+const createContactMessageBodySchema = z.object({
+    contactName: z.string()
+        .trim()
+        .min(2, "Name must contain at least 2 characters")
+        .max(150),
+
+    companyName: z.string()
+        .trim()
+        .max(150)
+        .optional()
+        .default(""),
+
+    email: z.string()
+        .trim()
+        .email("Invalid email address")
+        .max(254),
+
+    phone: z.string()
+        .trim()
+        .max(30)
+        .optional()
+        .default(""),
+
+    country: z.string()
+        .trim()
+        .max(100)
+        .optional()
+        .default(""),
+
+    state: z.string()
+        .trim()
+        .max(100)
+        .optional()
+        .default(""),
+
+    city: z.string()
+        .trim()
+        .max(100)
+        .optional()
+        .default(""),
+
+    enquiryCategory: z.enum([
+        "general-contact",
+        "partnership",
+        "feedback",
+        "other",
+    ]).default("general-contact"),
+
+    subject: z.string()
+        .trim()
+        .min(3, "Subject must contain at least 3 characters")
+        .max(200),
+
+    message: z.string()
+        .trim()
+        .min(10, "Message must contain at least 10 characters")
+        .max(3000),
+
+    source: z.literal("website").optional().default("website"),
+});
+
+export const createContactMessageSchema = z.object({
+    body: createContactMessageBodySchema,
 });

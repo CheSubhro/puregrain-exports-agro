@@ -72,6 +72,7 @@ export const getAllEnquiries = asyncHandler(async (req, res) => {
         limit = 10,
         search,
         enquiryType,
+        category,
         status,
         priority,
         sortBy = "createdAt",
@@ -83,6 +84,22 @@ export const getAllEnquiries = asyncHandler(async (req, res) => {
     if (enquiryType) filter.enquiryType = enquiryType;
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
+
+    const { isRead } = req.query;
+
+    if (category === "product-enquiry") {
+        // Include older product enquiries created before
+        // enquiryCategory was introduced.
+        filter.enquiryCategory = {
+            $in: ["product-enquiry", null],
+        };
+    } else if (category) {
+        filter.enquiryCategory = category;
+    }
+
+    if (isRead !== undefined) {
+        filter.isRead = isRead === "true";
+    }
 
     if (search) {
         filter.$or = [
@@ -129,6 +146,7 @@ export const getAllEnquiries = asyncHandler(async (req, res) => {
     );
 });
 
+
 // Admin: Get Enquiry Details
 export const getEnquiryById = asyncHandler(async (req, res) => {
     const { id } = getValidated(req, "params");
@@ -146,6 +164,16 @@ export const getEnquiryById = asyncHandler(async (req, res) => {
         );
     }
 
+    if (
+        enquiry.enquiryCategory !== "product-enquiry" &&
+        !enquiry.isRead
+    ) {
+        enquiry.isRead = true;
+        enquiry.readAt = new Date();
+
+        await enquiry.save();
+    }
+
     return res.status(HttpStatus.OK).json(
         new ApiResponse(
             HttpStatus.OK,
@@ -154,6 +182,7 @@ export const getEnquiryById = asyncHandler(async (req, res) => {
         ),
     );
 });
+
 
 // Admin: Update Enquiry
 export const updateEnquiry = asyncHandler(async (req, res) => {
@@ -292,3 +321,42 @@ export const getEnquiryStats = asyncHandler(async (req, res) => {
         ),
     );
 });
+
+export const createContactMessage = asyncHandler(
+    async (req, res) => {
+        const body = getValidated(req, "body");
+
+        const contactMessage = await Enquiry.create({
+            ...body,
+
+            enquiryCategory:
+                body.enquiryCategory || "general-contact",
+
+            enquiryType: undefined,
+
+            status: "new",
+            priority: "medium",
+
+            source: "website",
+
+            isRead: false,
+            readAt: null,
+
+            statusHistory: [
+                {
+                    status: "new",
+                    changedAt: new Date(),
+                    note: "Contact message submitted from website",
+                },
+            ],
+        });
+
+        return res.status(201).json(
+            new ApiResponse(
+                201,
+                contactMessage,
+                "Contact message submitted successfully"
+            )
+        );
+    }
+);

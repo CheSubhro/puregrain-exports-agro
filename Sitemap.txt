@@ -32,19 +32,18 @@ Admin Panel Sitemap
 - Product Categories
 - Product Management
 - Rice Varieties & Specifications 
-- Packaging Management...
+- Packaging Management
 3. Business Management
 - Domestic / Export Enquiries
 - Private Labeling Management
-- Export & Global Presence
+- Export & Global Presence...
 4. Website Content
-- Homepage Management
-- About Us Management
-- Manufacturing Management
-- Infrastructure Management
-- Quality Control Management
-- Certifications Management
-- Gallery Management
+- Homepage Management..
+- About Us Management..
+- Manufacturing Management..
+- Infrastructure Management..
+- Quality Control Management..
+- Certifications Management..
 - News & Events Management
 - Career & Applications
 - Testimonials Management
