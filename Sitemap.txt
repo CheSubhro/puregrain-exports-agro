@@ -31,8 +31,8 @@ Admin Panel Sitemap
 2. Product Management
 - Product Categories
 - Product Management
-- Rice Varieties & Specifications
-- Packaging Management
+- Rice Varieties & Specifications 
+- Packaging Management...
 3. Business Management
 - Domestic / Export Enquiries
 - Private Labeling Management
