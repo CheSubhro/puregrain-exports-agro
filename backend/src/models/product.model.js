@@ -61,6 +61,17 @@ const productSchema = new Schema(
             index: true,
         },
 
+        packagingOptions: {
+            type: [
+                {
+                    type: Schema.Types.ObjectId,
+                    ref: "Packaging",
+                },
+            ],
+            default: [],
+            index: true,
+        },
+
         shortDescription: {
             type: String,
             trim: true,

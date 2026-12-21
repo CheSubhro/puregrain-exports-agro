@@ -10,6 +10,7 @@ import userRouter from "./routes/user.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import riceVarietyRoutes from "./routes/riceVariety.routes.js";
+import packagingRoutes from "./routes/packaging.routes.js";
 
 const app = express();
 
@@ -82,6 +83,7 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/rice-varieties", riceVarietyRoutes);
+app.use("/api/v1/packagings", packagingRoutes);
 
 // 404 handler
 app.use((req, res) => {
