@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 
 import { Packaging } from "../models/packaging.model.js";
+import { Product } from "../models/product.model.js";
 
-import {ApiError} from "../utils/ApiError.js";
-import {ApiResponse} from "../utils/ApiResponse.js";
-import {asyncHandler} from "../utils/AsyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
+import { asyncHandler } from "../utils/AsyncHandler.js";
 import HttpStatus from "../utils/HttpStatus.js";
 
 import { uploadOnCloudinary, deleteFromCloudinary } from "../utils/Cloudinary.js";
@@ -291,8 +292,16 @@ export const deletePackaging = asyncHandler(async (req, res) => {
         throw new ApiError(HttpStatus.NOT_FOUND, "Packaging not found");
     }
 
-    // Product relationship check will be added
-    // after Product-Packaging integration.
+    const linkedProduct = await Product.exists({
+        packagingOptions: id,
+    });
+
+    if (linkedProduct) {
+        throw new ApiError(
+            HttpStatus.BAD_REQUEST,
+            "Cannot delete this Packaging because it is assigned to one or more Products",
+        );
+    }
 
     await Packaging.findByIdAndDelete(id);
 

@@ -167,6 +167,7 @@ productSchema.index({ name: "text", description: "text", tags: "text" });
 productSchema.index({ status: 1, displayOrder: 1 });
 productSchema.index({ category: 1, status: 1 });
 productSchema.index({ riceVariety: 1 });
+productSchema.index({ packagingOptions: 1 });
 productSchema.index({ isFeatured: 1, status: 1 });
 productSchema.index({ createdAt: -1 });
 

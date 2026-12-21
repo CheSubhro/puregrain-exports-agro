@@ -165,6 +165,40 @@ const removeGalleryImagesSchema = z.preprocess(
 // Main image removal validation
 const removeMainImageSchema = booleanSchema;
 
+// Packaging Options for product 
+const packagingOptionsSchema = z.preprocess(
+    (value) => {
+        if (value === undefined) return undefined;
+
+        if (value === null || value === "") return [];
+
+        if (Array.isArray(value)) return value;
+
+        if (typeof value === "string") {
+            try {
+                const parsed = JSON.parse(value);
+
+                if (Array.isArray(parsed)) {
+                    return parsed;
+                }
+            } catch {
+                return value
+                    .split(",")
+                    .map((id) => id.trim())
+                    .filter(Boolean);
+            }
+        }
+
+        return value;
+    },
+    z
+        .array(z.string().regex(objectIdRegex, "Invalid Packaging ID"))
+        .refine(
+            (ids) => new Set(ids).size === ids.length,
+            "Duplicate Packaging IDs are not allowed",
+        ),
+);
+
 // Common Product Fields
 const productBaseSchema = z.object({
     name: z
@@ -186,6 +220,8 @@ const productBaseSchema = z.object({
     category: categorySchema,
 
     riceVariety: riceVarietySchema,
+
+    packagingOptions: packagingOptionsSchema.optional(),
 
     shortDescription: z
         .string()
@@ -213,6 +249,7 @@ const productBaseSchema = z.object({
 
     removeGalleryImages: removeGalleryImagesSchema,
 });
+
 
 // Create Product
 export const createProductSchema = z.object({

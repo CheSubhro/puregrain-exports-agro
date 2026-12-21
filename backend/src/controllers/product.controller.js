@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { Product } from "../models/product.model.js";
 import { Category } from "../models/category.model.js";
 import { RiceVariety } from "../models/riceVariety.model.js";
+import { Packaging } from "../models/packaging.model.js";
 
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -261,6 +262,39 @@ const validateRiceVariety = async (riceVarietyId) => {
     return riceVariety._id;
 };
 
+// Packaging Options
+const validatePackagingOptions = async (packagingIds = []) => {
+    if (!Array.isArray(packagingIds)) {
+        throw new ApiError(HttpStatus.BAD_REQUEST, "Packaging options must be an array");
+    }
+
+    if (packagingIds.length === 0) {
+        return [];
+    }
+
+    const uniqueIds = [...new Set(packagingIds.map(String))];
+
+    if (uniqueIds.length !== packagingIds.length) {
+        throw new ApiError(HttpStatus.BAD_REQUEST, "Duplicate Packaging IDs are not allowed");
+    }
+
+    const activePackagings = await Packaging.find({
+        _id: { $in: uniqueIds },
+        status: "active",
+    })
+        .select("_id")
+        .lean();
+
+    if (activePackagings.length !== uniqueIds.length) {
+        throw new ApiError(
+            HttpStatus.BAD_REQUEST,
+            "One or more Packaging IDs are invalid or inactive",
+        );
+    }
+
+    return activePackagings.map((packaging) => packaging._id);
+};
+
 // --------------------------------------------------
 // Duplicate Key Error Handler
 // --------------------------------------------------
@@ -296,6 +330,7 @@ export const createProduct = asyncHandler(async (req, res) => {
         productCode,
         category,
         riceVariety,
+        packagingOptions,
         shortDescription,
         description,
         status = "draft",
@@ -308,6 +343,10 @@ export const createProduct = asyncHandler(async (req, res) => {
     await validateProductCategory(category, status === "published");
 
     const validatedRiceVariety = await validateRiceVariety(riceVariety);
+
+    const validatedPackagingOptions = Object.prototype.hasOwnProperty.call(body, "packagingOptions")
+        ? await validatePackagingOptions(packagingOptions)
+        : [];
 
     const productSlug = slug ? await generateUniqueSlug(slug) : await generateUniqueSlug(name);
 
@@ -330,6 +369,7 @@ export const createProduct = asyncHandler(async (req, res) => {
             productCode,
             category,
             riceVariety: validatedRiceVariety,
+            packagingOptions: validatedPackagingOptions,
             shortDescription,
             description,
             mainImage: uploadedMainImage,
@@ -442,6 +482,10 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     const [products, totalProducts] = await Promise.all([
         Product.find(filter)
             .populate("category", "name slug")
+            .populate(
+                "packagingOptions",
+                "name slug packagingCode packagingType material weightOptions image status",
+            )
             .sort({ [safeSortBy]: sortOrder })
             .skip(skip)
             .limit(pageLimit)
@@ -483,7 +527,11 @@ export const getProductById = asyncHandler(async (req, res) => {
     validateObjectId(id);
 
     const product = await Product.findById(id)
-        .populate("category", "name slug status");
+        .populate("category", "name slug status")
+        .populate(
+            "packagingOptions",
+            "name slug packagingCode packagingType material weightOptions image status",
+        );
 
     if (!product) {
         throw new ApiError(
@@ -523,6 +571,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
         productCode,
         category,
         riceVariety,
+        packagingOptions,
         shortDescription,
         description,
         status,
@@ -545,6 +594,11 @@ export const updateProduct = asyncHandler(async (req, res) => {
         ? riceVariety === null || riceVariety === ""
             ? null
             : await validateRiceVariety(riceVariety)
+        : undefined;
+
+    const hasPackagingOptions = Object.prototype.hasOwnProperty.call(body, "packagingOptions");
+    const validatedPackagingOptions = hasPackagingOptions
+        ? await validatePackagingOptions(packagingOptions)
         : undefined;
 
     const mainImageFile = req.files?.mainImage?.[0];
@@ -588,6 +642,10 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
         if (hasRiceVariety) {
             product.riceVariety = validatedRiceVariety;
+        }
+
+        if (hasPackagingOptions) {
+            product.packagingOptions = validatedPackagingOptions;
         }
 
         if (shortDescription !== undefined) {
@@ -682,6 +740,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
         handleDuplicateKeyError(error);
     }
 });
+
 
 
 // --------------------------------------------------
@@ -806,6 +865,11 @@ export const getPublicProducts = asyncHandler(async (req, res) => {
                 select: "name slug status",
                 match: { status: "active" },
             })
+            .populate({
+                path: "packagingOptions",
+                select: "name slug packagingCode packagingType material weightOptions image",
+                match: { status: "active" },
+            })
             .sort({ [safeSortBy]: sortOrder })
             .skip(skip)
             .limit(pageLimit)
@@ -852,11 +916,17 @@ export const getPublicProductBySlug = asyncHandler(async (req, res) => {
     const product = await Product.findOne({
         slug,
         status: "published",
-    }).populate({
-        path: "category",
-        select: "name slug status",
-        match: { status: "active" },
-    });
+    })
+        .populate({
+            path: "category",
+            select: "name slug status",
+            match: { status: "active" },
+        })
+        .populate({
+            path: "packagingOptions",
+            select: "name slug packagingCode packagingType material weightOptions image",
+            match: { status: "active" },
+        });
 
     if (!product || !product.category) {
         throw new ApiError(
