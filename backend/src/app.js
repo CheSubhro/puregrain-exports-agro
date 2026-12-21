@@ -13,6 +13,7 @@ import riceVarietyRoutes from "./routes/riceVariety.routes.js";
 import packagingRoutes from "./routes/packaging.routes.js";
 import enquiryRoutes from "./routes/enquiry.routes.js";
 import privateLabelingRoutes from "./routes/privateLabeling.routes.js";
+import exportGlobalPresenceRoutes from "./routes/exportGlobalPresence.routes.js";
 
 const app = express();
 
@@ -88,6 +89,7 @@ app.use("/api/v1/rice-varieties", riceVarietyRoutes);
 app.use("/api/v1/packagings", packagingRoutes);
 app.use("/api/v1/enquiries", enquiryRoutes);
 app.use("/api/v1/private-labelings", privateLabelingRoutes);
+app.use("/api/v1/export-global-presence", exportGlobalPresenceRoutes);
 
 // 404 handler
 app.use((req, res) => {
