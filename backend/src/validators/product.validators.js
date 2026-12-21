@@ -28,6 +28,18 @@ const displayOrderSchema = z.preprocess((value) => {
 // Category ObjectId validation
 const categorySchema = z.string().regex(objectIdRegex, "Invalid category ID");
 
+// Rice Variety ObjectId validation
+const riceVarietySchema = z.preprocess((value) => {
+    if (typeof value === "string") {
+        const trimmed = value.trim();
+        if (trimmed === "" || trimmed.toLowerCase() === "null") {
+            return null;
+        }
+        return trimmed;
+    }
+    return value;
+}, z.union([z.string().regex(objectIdRegex, "Invalid Rice Variety ID"), z.null()]).optional());
+
 // Tags validation
 const tagsSchema = z.preprocess(
     (value) => {
@@ -172,6 +184,8 @@ const productBaseSchema = z.object({
     productCode: z.string().trim().max(50, "Product code cannot exceed 50 characters").optional(),
 
     category: categorySchema,
+
+    riceVariety: riceVarietySchema,
 
     shortDescription: z
         .string()

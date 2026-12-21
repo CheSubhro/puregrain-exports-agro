@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import { Product } from "../models/product.model.js";
 import { Category } from "../models/category.model.js";
+import { RiceVariety } from "../models/riceVariety.model.js";
 
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -242,6 +243,24 @@ const deleteCloudinaryImages = async (images = []) => {
     );
 };
 
+// Rice Variety
+const validateRiceVariety = async (riceVarietyId) => {
+    if (!riceVarietyId) {
+        return null;
+    }
+
+    const riceVariety = await RiceVariety.findOne({
+        _id: riceVarietyId,
+        status: "active",
+    }).select("_id name status");
+
+    if (!riceVariety) {
+        throw new ApiError(HttpStatus.NOT_FOUND, "Rice variety not found or not active");
+    }
+
+    return riceVariety._id;
+};
+
 // --------------------------------------------------
 // Duplicate Key Error Handler
 // --------------------------------------------------
@@ -276,6 +295,7 @@ export const createProduct = asyncHandler(async (req, res) => {
         slug,
         productCode,
         category,
+        riceVariety,
         shortDescription,
         description,
         status = "draft",
@@ -285,14 +305,11 @@ export const createProduct = asyncHandler(async (req, res) => {
         seo = {},
     } = body;
 
-    await validateProductCategory(
-        category,
-        status === "published",
-    );
+    await validateProductCategory(category, status === "published");
 
-    const productSlug = slug
-        ? await generateUniqueSlug(slug)
-        : await generateUniqueSlug(name);
+    const validatedRiceVariety = await validateRiceVariety(riceVariety);
+
+    const productSlug = slug ? await generateUniqueSlug(slug) : await generateUniqueSlug(name);
 
     const mainImageFile = req.files?.mainImage?.[0];
     const galleryImageFiles = req.files?.galleryImages || [];
@@ -302,20 +319,17 @@ export const createProduct = asyncHandler(async (req, res) => {
 
     try {
         if (mainImageFile) {
-            uploadedMainImage = await uploadSingleImage(
-                mainImageFile,
-            );
+            uploadedMainImage = await uploadSingleImage(mainImageFile);
         }
 
-        uploadedGalleryImages = await uploadMultipleImages(
-            galleryImageFiles,
-        );
+        uploadedGalleryImages = await uploadMultipleImages(galleryImageFiles);
 
         const product = await Product.create({
             name,
             slug: productSlug,
             productCode,
             category,
+            riceVariety: validatedRiceVariety,
             shortDescription,
             description,
             mainImage: uploadedMainImage,
@@ -333,22 +347,16 @@ export const createProduct = asyncHandler(async (req, res) => {
 
         logger.info(`Product created successfully: ${product._id}`);
 
-        return res.status(HttpStatus.CREATED).json(
-            new ApiResponse(
-                HttpStatus.CREATED,
-                product,
-                "Product created successfully",
-            ),
-        );
+        return res
+            .status(HttpStatus.CREATED)
+            .json(new ApiResponse(HttpStatus.CREATED, product, "Product created successfully"));
     } catch (error) {
-        await deleteCloudinaryImages([
-            uploadedMainImage,
-            ...uploadedGalleryImages,
-        ]);
+        await deleteCloudinaryImages([uploadedMainImage, ...uploadedGalleryImages]);
 
         handleDuplicateKeyError(error);
     }
 });
+
 
 // --------------------------------------------------
 // Get All Products (Admin)
@@ -506,10 +514,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     const product = await Product.findById(id);
 
     if (!product) {
-        throw new ApiError(
-            HttpStatus.NOT_FOUND,
-            "Product not found",
-        );
+        throw new ApiError(HttpStatus.NOT_FOUND, "Product not found");
     }
 
     const {
@@ -517,6 +522,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
         slug,
         productCode,
         category,
+        riceVariety,
         shortDescription,
         description,
         status,
@@ -532,10 +538,14 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
     const effectiveStatus = status || product.status;
 
-    await validateProductCategory(
-        effectiveCategory,
-        effectiveStatus === "published",
-    );
+    await validateProductCategory(effectiveCategory, effectiveStatus === "published");
+
+    const hasRiceVariety = Object.prototype.hasOwnProperty.call(body, "riceVariety");
+    const validatedRiceVariety = hasRiceVariety
+        ? riceVariety === null || riceVariety === ""
+            ? null
+            : await validateRiceVariety(riceVariety)
+        : undefined;
 
     const mainImageFile = req.files?.mainImage?.[0];
     const galleryImageFiles = req.files?.galleryImages || [];
@@ -548,15 +558,11 @@ export const updateProduct = asyncHandler(async (req, res) => {
     try {
         // Upload new Main Image
         if (mainImageFile) {
-            newMainImage = await uploadSingleImage(
-                mainImageFile,
-            );
+            newMainImage = await uploadSingleImage(mainImageFile);
         }
 
         // Upload new Gallery Images
-        newGalleryImages = await uploadMultipleImages(
-            galleryImageFiles,
-        );
+        newGalleryImages = await uploadMultipleImages(galleryImageFiles);
 
         // Update basic fields
         if (name !== undefined) {
@@ -564,10 +570,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
         }
 
         if (slug !== undefined) {
-            product.slug = await generateUniqueSlug(
-                slug,
-                product._id,
-            );
+            product.slug = await generateUniqueSlug(slug, product._id);
         }
 
         if (name !== undefined && slug === undefined) {
@@ -581,6 +584,10 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
         if (category !== undefined) {
             product.category = category;
+        }
+
+        if (hasRiceVariety) {
+            product.riceVariety = validatedRiceVariety;
         }
 
         if (shortDescription !== undefined) {
@@ -665,23 +672,17 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
         logger.info(`Product updated successfully: ${product._id}`);
 
-        return res.status(HttpStatus.OK).json(
-            new ApiResponse(
-                HttpStatus.OK,
-                product,
-                "Product updated successfully",
-            ),
-        );
+        return res
+            .status(HttpStatus.OK)
+            .json(new ApiResponse(HttpStatus.OK, product, "Product updated successfully"));
     } catch (error) {
         // Delete newly uploaded images if update fails
-        await deleteCloudinaryImages([
-            newMainImage,
-            ...newGalleryImages,
-        ]);
+        await deleteCloudinaryImages([newMainImage, ...newGalleryImages]);
 
         handleDuplicateKeyError(error);
     }
 });
+
 
 // --------------------------------------------------
 // Delete Product
