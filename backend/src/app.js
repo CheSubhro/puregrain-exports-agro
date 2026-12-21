@@ -8,6 +8,7 @@ import hpp from "hpp";
 import { csrfTokenHandler, doubleCsrfProtection } from "./middlewares/csrf.middleware.js";
 import userRouter from "./routes/user.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import productRoutes from "./routes/product.routes.js";
 
 const app = express();
 
@@ -78,6 +79,7 @@ app.get("/health", (req, res) => {
 // Routes declaration
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/products", productRoutes);
 
 // 404 handler
 app.use((req, res) => {
