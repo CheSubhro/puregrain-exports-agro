@@ -12,6 +12,7 @@ import productRoutes from "./routes/product.routes.js";
 import riceVarietyRoutes from "./routes/riceVariety.routes.js";
 import packagingRoutes from "./routes/packaging.routes.js";
 import enquiryRoutes from "./routes/enquiry.routes.js";
+import privateLabelingRoutes from "./routes/privateLabeling.routes.js";
 
 const app = express();
 
@@ -86,6 +87,7 @@ app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/rice-varieties", riceVarietyRoutes);
 app.use("/api/v1/packagings", packagingRoutes);
 app.use("/api/v1/enquiries", enquiryRoutes);
+app.use("/api/v1/private-labelings", privateLabelingRoutes);
 
 // 404 handler
 app.use((req, res) => {
